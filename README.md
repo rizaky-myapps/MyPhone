@@ -1,64 +1,92 @@
 # MyPhone
 
-Accéder à son téléphone GCPhone (FiveM) depuis un navigateur, en direct, pour soi seul.
+Voir le téléphone de FiveM dans un navigateur et l'utiliser comme dans le jeu,
+pour soi seul.
 
 ## Principe
 
-Le téléphone est une page web affichée par FiveM dans le jeu (la « NUI »). FiveM fournit
-un débogueur local (port `13172`) qui permet à un programme de **ton PC** de lire cette
-page et d'y agir. MyPhone s'appuie dessus :
+Le téléphone est une page web affichée par FiveM par-dessus le jeu (la « NUI »).
+FiveM fournit sur ton PC un débogueur local (port `13172`) qui sait :
+
+- envoyer l'image de cette interface ;
+- recevoir des clics, du défilement et des touches.
+
+MyPhone s'en sert comme d'un **bureau à distance** : il affiche l'image et renvoie tes
+clics. Il n'exécute aucun code dans la page du téléphone et ne la modifie pas.
 
 ```
 Ton navigateur (PC, ou téléphone via un VPN privé)
-   ⇅  connexion authentifiée
-Agent MyPhone sur ton PC  ← n'autorise que des actions du téléphone
+   ⇅  page protégée par mot de passe
+MyPhone sur ton PC
    ⇅  débogueur FiveM (127.0.0.1:13172, jamais exposé sur Internet)
-Page du téléphone dans FiveM
-   ⇅
-Serveur FiveM
+Interface de FiveM (le téléphone)
 ```
 
-Limites à connaître :
+À savoir :
 
-- Ça ne marche que si FiveM est lancé sur ton PC et connecté au serveur.
-- Le port `13172` donne un contrôle total sur l'interface du jeu : il ne doit **jamais**
-  être ouvert sur Internet. Seul l'agent (étape 2) y aura accès.
+- FiveM doit être lancé sur ton PC et connecté au serveur.
+- Le téléphone doit être **ouvert en jeu** pour apparaître (sinon l'image est vide).
+- La diffusion ne tourne que lorsqu'une page MyPhone est ouverte, pour ne pas ralentir le jeu.
 - Les règles du serveur peuvent interdire cet usage : c'est à toi d'en assumer le risque.
 
-## Étapes
+## Installation
 
-1. **Sonde** (en cours) : identifier la version du téléphone et la façon dont il échange avec le jeu.
-2. **Agent** : petit serveur local qui lit les messages et contacts et envoie des SMS, avec une liste fermée d'actions autorisées.
-3. **Site** : l'interface web, connectée à l'agent en temps réel.
-4. **Accès à distance** (optionnel) : via un VPN privé type Tailscale, sans rien ouvrir sur Internet.
-
-## Étape 1 : lancer la sonde
-
-Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent.
+Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent. Aucune autre dépendance.
 
 1. Lance FiveM et connecte-toi au serveur.
 2. Dans un terminal, depuis le dossier du projet :
 
    ```bash
-   node scripts/sonde.mjs
+   npm start
    ```
 
-3. Pendant la minute d'écoute, ouvre le téléphone en jeu et passe dans Messages, Contacts
-   et Appels. Envoie-toi un SMS si tu peux.
-4. À la fin, le fichier `sonde-resultat.json` est créé.
+3. Au premier lancement, un **mot de passe** s'affiche dans le terminal. Note-le : il
+   n'est enregistré que sous forme hachée, impossible à relire (fichier `myphone.config.json`).
+4. Ouvre http://localhost:8686 et connecte-toi.
+5. Ouvre le téléphone en jeu. Clique sur **Recadrer** et trace un rectangle autour du
+   téléphone : la page n'affichera plus que lui (réglage gardé par le navigateur).
 
-La sonde ne fait que lire. Elle n'enregistre **aucun** texte de message, numéro ou nom de
-contact : seulement le nom des champs et leur type. Elle retire tout ce qu'elle a installé
-dans la page en se terminant.
+## Utilisation
 
-Options :
+- **Souris** : clic, glisser, molette, comme dans le jeu.
+- **Au doigt** (sur téléphone) : un appui = un clic, un glissement = un défilement.
+- **Clavier** : clique sur l'image, puis tape ; les touches partent vers le téléphone.
+- **Barre du bas** : écris un texte puis « Écrire » pour le taper dans le champ
+  sélectionné (pratique sur mobile), et des boutons pour les flèches, Entrée, Effacer et Échap.
+
+## Accéder depuis ton téléphone
+
+Ne redirige **jamais** le port de MyPhone sur ta box Internet. Utilise un VPN privé
+comme [Tailscale](https://tailscale.com) (gratuit) :
+
+1. Installe Tailscale sur ton PC et sur ton téléphone, avec le même compte.
+2. Lance MyPhone en l'ouvrant au réseau :
+
+   ```bash
+   npm start -- --ecoute 0.0.0.0
+   ```
+
+3. Sur ton téléphone, ouvre `http://<nom-de-ton-pc>:8686` (le nom est affiché dans
+   l'application Tailscale). Windows peut te demander d'autoriser Node.js dans le pare-feu.
+
+Avec `--ecoute 0.0.0.0`, la page est aussi visible sur ton réseau local (Wi-Fi) : le mot
+de passe reste obligatoire.
+
+## Options
 
 | Option | Rôle | Par défaut |
 |---|---|---|
-| `--ressource` | nom de la ressource du téléphone sur le serveur | `gcphone` |
-| `--port` | port du débogueur de FiveM | `13172` |
-| `--duree` | durée d'écoute en secondes | `60` |
-| `--sortie` | fichier de résultat | `sonde-resultat.json` |
+| `--port` | port de la page MyPhone | `8686` |
+| `--ecoute` | adresse d'écoute (`0.0.0.0` pour le réseau) | `127.0.0.1` |
+| `--port-fivem` | port du débogueur de FiveM | `13172` |
+| `--cible` | morceau d'adresse de la page FiveM à afficher, si la bonne n'est pas trouvée | page racine de l'interface |
+| `--nouveau-mot-de-passe` | génère un nouveau mot de passe | |
 
-Si le téléphone n'est pas trouvé, la sonde affiche la liste des interfaces du serveur et
-propose le bon nom à passer avec `--ressource`.
+Avec `npm start`, place les options après `--` : `npm start -- --port 9000`.
+
+## Sécurité
+
+- Le débogueur de FiveM n'est jamais exposé : seul MyPhone, sur ton PC, y accède.
+- Mot de passe obligatoire, stocké haché (scrypt). Blocage de 5 minutes après 5 erreurs.
+- Session par cookie `HttpOnly` et `SameSite=Strict`, refus des requêtes venant d'un autre site.
+- Seules quelques actions sont acceptées (clic, défilement, touche, texte), toutes vérifiées.

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>MyPhone</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <span id="etat" class="etat etat-recherche">Connexion…</span>
+    <nav>
+      <button id="recadrer" type="button">Recadrer</button>
+      <button id="tout" type="button">Tout afficher</button>
+      <button id="deconnexion" type="button">Déconnexion</button>
+    </nav>
+  </header>
+
+  <main id="zone">
+    <canvas id="ecran" tabindex="0" aria-label="Écran du téléphone"></canvas>
+    <p id="aide" class="aide">Ouvre le téléphone en jeu pour le voir ici.</p>
+  </main>
+
+  <footer>
+    <form id="saisie">
+      <input id="texte" type="text" placeholder="Texte à écrire dans le champ sélectionné" autocomplete="off" maxlength="500">
+      <button type="submit">Écrire</button>
+    </form>
+    <div class="touches">
+      <button type="button" data-touche="ArrowUp" aria-label="Haut">↑</button>
+      <button type="button" data-touche="ArrowDown" aria-label="Bas">↓</button>
+      <button type="button" data-touche="ArrowLeft" aria-label="Gauche">←</button>
+      <button type="button" data-touche="ArrowRight" aria-label="Droite">→</button>
+      <button type="button" data-touche="Enter">Entrée</button>
+      <button type="button" data-touche="Backspace">Effacer</button>
+      <button type="button" data-touche="Escape">Échap</button>
+    </div>
+  </footer>
+</body>
+</html>
