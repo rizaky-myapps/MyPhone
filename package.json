@@ -1,0 +1,12 @@
+{
+  "name": "myphone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Accès au téléphone GCPhone de FiveM depuis un navigateur",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sonde": "node scripts/sonde.mjs"
+  }
+}
